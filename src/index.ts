@@ -1987,6 +1987,12 @@ export async function handleRequest(
 
 export default {
   async fetch(request: Request, env: Env, ctx?: ExecutionContextLike): Promise<Response> {
-    return handleRequest(request, env, ctx);
+    try {
+      return await handleRequest(request, env, ctx);
+    } catch (err) {
+      const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+      console.error("[muse-license-server] unhandled:", msg);
+      return jsonResponse({ ok: false, error: "internal_error" }, 500);
+    }
   },
 };

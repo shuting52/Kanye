@@ -12,8 +12,11 @@
 
 name = "muse-license-server"
 main = "src/index.ts"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-12-23"
 workers_dev = true
+
+[observability]
+enabled = true
 
 # 绑定自定义域名（在 Cloudflare Dashboard → Workers Routes → Add Custom Domain 也能配）
 # routes = [
