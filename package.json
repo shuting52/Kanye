@@ -1,0 +1,13 @@
+{
+  "name": "muse-license-server-hardened",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Anti-brute-force + Ed25519 session-token license server for Cloudflare Workers (Muse 卡密服务加固版)",
+  "scripts": {
+    "test": "bun test test/worker.test.ts",
+    "keygen": "node scripts/gen-ed25519-keypair.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  }
+}

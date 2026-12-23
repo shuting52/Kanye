@@ -1,0 +1,62 @@
+# ============================================================================
+#  Muse 卡密验证服务（防爆破 + Ed25519 令牌）— Cloudflare Worker 配置模板
+# ----------------------------------------------------------------------------
+#  使用前：
+#    1. 创建两个 KV 命名空间（见 README.md 第 1 步）
+#    2. 把下面的 <...> 占位符换成真实 KV namespace id
+#    3. 敏感密钥一律不要写进本文件！用 `wrangler secret put` 设置：
+#         ADMIN_PASSWORD
+#         ED25519_PRIVATE_KEY_PKCS8_B64
+#         KEY_HMAC_PEPPER
+# ============================================================================
+
+name = "muse-license-server"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# 绑定自定义域名（在 Cloudflare Dashboard → Workers Routes → Add Custom Domain 也能配）
+# routes = [
+#   { pattern = "license.chengshuting.eu.cc", custom_domain = true }
+# ]
+
+[[kv_namespaces]]
+binding = "LICENSE_KV"
+id = "00e45ddc8a6e4d86ac0d945ba0c90ba6"
+# preview_id = "<OPTIONAL_PREVIEW_KV_ID>"
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "44488d2155584ecc9b5e4e34c4a89970"
+# preview_id = "<OPTIONAL_PREVIEW_KV_ID>"
+
+[vars]
+# ---- 可选的非敏感配置（按需取消注释） --------------------------------------
+# 自定义后台路径前缀：设置后默认的 /admin/* 将全部返回 404（防扫描）
+# ADMIN_PATH_PREFIX = "/admin"
+#
+# 后台 IP 白名单（逗号分隔，支持单个 IP 和 IPv4 CIDR；不设置 = 不限 IP）
+# ADMIN_IP_ALLOWLIST = "203.0.113.10,198.51.100.0/24"
+#
+# 会话令牌有效期（秒），默认 21600（6 小时），上限 86400（24 小时）
+# TOKEN_TTL_SECONDS = "21600"
+#
+# 每月自助解绑次数上限 / 每次解绑扣除秒数（默认 10 次 / 3600 秒）
+# MAX_UNBIND_PER_MONTH = "10"
+# UNBIND_COST_SECONDS = "3600"
+#
+# CORS 允许来源（逗号分隔；默认留空 = 不输出任何 CORS 头，浏览器跨域直接拦）
+# CORS_ORIGINS = "https://your-web.example"
+#
+# /v1/config 下发的服务器配置（JSON 字符串；不填则使用内置示例配置）
+# SERVER_CONFIG_JSON = '{"version":"v1","prompts":[],"presets":[],"vip":{}}'
+
+# ---- 以下三项必须用 Cloudflare Secret 设置，严禁硬编码在本文件 --------------
+#   wrangler secret put ADMIN_PASSWORD
+#   wrangler secret put ED25519_PRIVATE_KEY_PKCS8_B64
+#   wrangler secret put KEY_HMAC_PEPPER
+#
+# 本地 `wrangler dev` 调试时，可创建被 .gitignore 忽略的 .dev.vars 文件：
+#   ADMIN_PASSWORD="dev-only-strong-password"
+#   ED25519_PRIVATE_KEY_PKCS8_B64="<用 scripts/gen-ed25519-keypair.mjs 生成>"
+#   KEY_HMAC_PEPPER="dev-only-pepper-0123456789abcdef"
